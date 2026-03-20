@@ -11,8 +11,10 @@ DEFAULT_STYLE_PROMPT = (
     "symbolic imagery, minimalist background, artbook quality, A4 landscape format"
 )
 
-MINIMAX_API_KEY = os.environ["MINIMAX_API_KEY"]
-MINIMAX_API_BASE = os.environ.get("MINIMAX_API_BASE", "https://api.minimax.chat/v1")
+MINIMAX_API_KEY = os.getenv("MINIMAX_API_KEY")
+if not MINIMAX_API_KEY:
+    raise ValueError("MINIMAX_API_KEY environment variable is not set")
+MINIMAX_API_BASE = os.getenv("MINIMAX_API_BASE", "https://api.minimax.chat/v1")
 
 class StyleKeeper:
     def __init__(self):
@@ -53,7 +55,11 @@ Return ONLY a refined prompt string, max 200 characters. No explanation."""
                 timeout=30.0,
             )
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"]
+            data = response.json()
+            try:
+                return data["choices"][0]["message"]["content"]
+            except (KeyError, IndexError, TypeError) as e:
+                raise ValueError(f"Unexpected response format from MiniMax API: {e}") from e
 
     def evaluate_and_update(self, quarter: int, year: int, church_art_urls: list[str], notes: Optional[str] = None):
         """
@@ -82,11 +88,14 @@ Return ONLY a refined prompt string, max 200 characters. No explanation."""
         evaluation_text = " | ".join(evaluation_parts)
 
         # Upsert style keeper record
-        self.supabase.client.table('style_keeper').upsert({
-            'quarter': quarter,
-            'year': year,
-            'style_prompt_text': refined_prompt[:500],  # truncate to fit column
-            'evaluation_notes': evaluation_text,
-        }, on_conflict='quarter,year')
+        try:
+            self.supabase.client.table('style_keeper').upsert({
+                'quarter': quarter,
+                'year': year,
+                'style_prompt_text': refined_prompt[:500],  # truncate to fit column
+                'evaluation_notes': evaluation_text,
+            }, on_conflict='quarter,year')
+        except Exception as e:
+            evaluation_parts.append(f"Failed to upsert style record: {e}")
 
         return refined_prompt
