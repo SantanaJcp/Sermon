@@ -26,6 +26,10 @@ keepsake for generations to come."""
 
 jinja = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
 
+def _wrap_page(html_content: str) -> str:
+    """Wrap a body fragment in a full HTML document."""
+    return f"<!DOCTYPE html><html><head><meta charset='UTF-8'></head><body>{html_content}</body></html>"
+
 def generate_pastoral_letter(family_name: str, year: int) -> str:
     """Generate a personalized pastoral letter PDF for one family."""
     context = {
@@ -36,7 +40,7 @@ def generate_pastoral_letter(family_name: str, year: int) -> str:
         'LETTER_CONTENT': LETTER_CONTENT,
     }
     html = jinja.get_template('pastoral_letter.html').render(**context)
-    wrapped = f"<!DOCTYPE html><html><head><meta charset='UTF-8'></head><body>{html}</body></html>"
+    wrapped = _wrap_page(html)
     output_path = Path('/tmp/sermon-archive') / str(year) / f"letter_{family_name.replace(' ', '_')}.pdf"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     generate_pdf_from_html_string(wrapped, str(output_path))

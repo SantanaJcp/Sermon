@@ -1,30 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { width: 210mm; height: 297mm; font-family: 'Cormorant Garamond', Georgia, serif; padding: 40mm 30mm; background: #faf8f5; }
-    .letterhead { text-align: center; margin-bottom: 3rem; padding-bottom: 1rem; border-bottom: 1px solid #c4a882; }
-    .church-name { font-size: 1.25rem; letter-spacing: 0.15em; text-transform: uppercase; color: #8b5e3c; margin-bottom: 0.25rem; }
-    .year { font-size: 0.875rem; color: #7a7060; letter-spacing: 0.2em; }
-    .salutation { font-size: 1.125rem; margin-bottom: 1.5rem; }
-    .body { font-size: 1rem; line-height: 1.8; color: #2c2416; margin-bottom: 1.5rem; }
-    .signature { margin-top: 3rem; font-style: italic; }
-    .pastor-name { font-weight: 600; font-style: normal; }
-  </style>
-</head>
-<body>
-  <div class="letterhead">
-    <div class="church-name">{{CHURCH_NAME}}</div>
-    <div class="year">{{YEAR}} Annual Archive</div>
-  </div>
-  <div class="salutation">Dear {{FAMILY_NAME}} Family,</div>
-  <div class="body">{{LETTER_CONTENT}}</div>
-  <div class="signature">
-    With love and blessings,<br/>
-    <span class="pastor-name">{{PASTOR_NAME}}</span>
-  </div>
-</body>
-</html>
+<div class="letterhead">
+  <div class="church-name">{{CHURCH_NAME}}</div>
+  <div class="year">{{YEAR}} Annual Archive</div>
+</div>
+<div class="salutation">Dear {{FAMILY_NAME}} Family,</div>
+<div class="body">{{LETTER_CONTENT}}</div>
+<div class="signature">
+  With love and blessings,<br/>
+  <span class="pastor-name">{{PASTOR_NAME}}</span>
+</div>
