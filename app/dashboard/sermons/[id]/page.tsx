@@ -176,6 +176,24 @@ export default function SermonReviewPage() {
               </div>
             </div>
           )}
+
+          <div style={{ marginTop: '1.5rem' }}>
+            <label style={{ display: 'block', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-muted)', marginBottom: '0.375rem' }}>
+              Artwork URL
+            </label>
+            {editing ? (
+              <input
+                value={form.artUrl || sermon.art_source_url || ''}
+                onChange={e => setForm(f => ({ ...f, artUrl: e.target.value }))}
+                placeholder="https://..."
+                style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--color-border)', borderRadius: '4px', fontFamily: 'inherit', fontSize: '1rem' }}
+              />
+            ) : (
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
+                {sermon.art_source_url || 'No artwork linked — paste a URL and save'}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
