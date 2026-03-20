@@ -1,5 +1,6 @@
 import os
 import sys
+import logging
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from lib.supabase_integration import SupabaseIntegration
@@ -8,12 +9,24 @@ from lib.minimax import generate_theme_summary
 
 def run_ingestion():
     """Main ingestion loop — checks for new videos and processes them."""
-    supabase = SupabaseIntegration()
-    youtube = get_youtube_client()
-    channel_id = os.environ["YOUTUBE_CHANNEL_ID"]
+    try:
+        supabase = SupabaseIntegration()
+        youtube = get_youtube_client()
+    except Exception as e:
+        logging.error(f"Failed to initialize ingestion: {e}")
+        return
+
+    channel_id = os.environ.get("YOUTUBE_CHANNEL_ID")
+    if not channel_id:
+        logging.error("YOUTUBE_CHANNEL_ID environment variable is not set")
+        return
 
     # Get latest 5 videos
-    videos = get_latest_uploads(youtube, channel_id, max_results=5)
+    try:
+        videos = get_latest_uploads(youtube, channel_id, max_results=5)
+    except Exception as e:
+        logging.error(f"Failed to get latest uploads: {e}")
+        return
 
     for video in videos:
         video_id = video["video_id"]
@@ -66,17 +79,29 @@ def run_ingestion():
 
 def _send_review_email(sermon_id: str, title: str, summary: str):
     """Trigger review email via Brevo API."""
-    import brevo
+    try:
+        import brevo
 
-    api_instance = brevo.TransactionalEmailsApi(brevo.ApiClient(brevo.Configuration()))
-    api_instance.send_transac_email(
-        brevo.SendSmtpEmail(
-            to=[brevo.SendSmtpEmailTo(email=os.environ["PASTOR_EMAIL"], name="Pastor")],
-            sender=brevo.SendSmtpEmailSender(email=os.environ["BREVO_FROM_EMAIL"], name="Sermon Archive"),
-            subject=f"Review: {title}",
-            html_content=f"<p>Please review this sermon: <a href='{os.environ['REVIEW_BASE_URL']}/{sermon_id}'>Open Review Dashboard</a></p><p>Summary: {summary[:200]}...</p>",
+        pastor_email = os.environ.get("PASTOR_EMAIL")
+        brevo_from_email = os.environ.get("BREVO_FROM_EMAIL")
+        review_base_url = os.environ.get("REVIEW_BASE_URL")
+
+        if not pastor_email or not brevo_from_email or not review_base_url:
+            logging.warning("Email environment variables not fully set, skipping review email")
+            return
+
+        api_instance = brevo.TransactionalEmailsApi(brevo.ApiClient(brevo.Configuration()))
+        api_instance.send_transac_email(
+            brevo.SendSmtpEmail(
+                to=[brevo.SendSmtpEmailTo(email=pastor_email, name="Pastor")],
+                sender=brevo.SendSmtpEmailSender(email=brevo_from_email, name="Sermon Archive"),
+                subject=f"Review: {title}",
+                html_content=f"<p>Please review this sermon: <a href='{review_base_url}/{sermon_id}'>Open Review Dashboard</a></p><p>Summary: {summary[:200]}...</p>",
+            )
         )
-    )
+        logging.info(f"Review email sent for sermon {sermon_id}")
+    except Exception as e:
+        logging.error(f"Failed to send review email for {sermon_id}: {e}")
 
 if __name__ == "__main__":
     run_ingestion()

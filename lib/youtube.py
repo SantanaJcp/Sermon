@@ -1,10 +1,16 @@
 import os
+import logging
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from typing import Optional
 
-YOUTUBE_API_KEY = os.environ["YOUTUBE_API_KEY"]
-YOUTUBE_CHANNEL_ID = os.environ["YOUTUBE_CHANNEL_ID"]
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
+YOUTUBE_CHANNEL_ID = os.getenv("YOUTUBE_CHANNEL_ID")
+
+if not YOUTUBE_API_KEY:
+    raise ValueError("YOUTUBE_API_KEY environment variable is not set")
+if not YOUTUBE_CHANNEL_ID:
+    raise ValueError("YOUTUBE_CHANNEL_ID environment variable is not set")
 
 def get_youtube_client():
     return build("youtube", "v3", developerKey=YOUTUBE_API_KEY)
@@ -16,7 +22,10 @@ def get_latest_uploads(youtube, channel_id: str, max_results: int = 5) -> list[d
         id=channel_id
     ).execute()
 
-    uploads_playlist_id = response["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = response.get("items", [])
+    if not items:
+        raise ValueError(f"No channel found for ID: {channel_id}")
+    uploads_playlist_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
     playlist_response = youtube.playlistItems().list(
         part="snippet",
         playlistId=uploads_playlist_id,
@@ -41,5 +50,6 @@ def get_video_transcript(video_id: str) -> Optional[str]:
         from youtube_transcript_api import YouTubeTranscriptApi
         transcript = YouTubeTranscriptApi.get_transcript(video_id, languages=["en"])
         return " ".join([t["text"] for t in transcript])
-    except Exception:
+    except Exception as e:
+        logging.warning(f"Failed to get transcript for {video_id}: {e}")
         return None

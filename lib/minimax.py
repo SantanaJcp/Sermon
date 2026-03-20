@@ -1,8 +1,12 @@
 import os
+import json
 import httpx
 
-MINIMAX_API_KEY = os.environ["MINIMAX_API_KEY"]
-MINIMAX_API_BASE = os.environ.get("MINIMAX_API_BASE", "https://api.minimax.chat/v1")
+MINIMAX_API_KEY = os.getenv("MINIMAX_API_KEY")
+MINIMAX_API_BASE = os.getenv("MINIMAX_API_BASE", "https://api.minimax.chat/v1")
+
+if not MINIMAX_API_KEY:
+    raise ValueError("MINIMAX_API_KEY environment variable is not set")
 
 def generate_theme_summary(transcript: str) -> dict:
     """Extract theme, 2-paragraph summary, and 2-3 key quotes from transcript via MiniMax."""
@@ -35,5 +39,7 @@ JSON:"""
         )
         response.raise_for_status()
         content = response.json()["choices"][0]["message"]["content"]
-        import json
-        return json.loads(content)
+        try:
+            return json.loads(content)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Failed to parse MiniMax response as JSON: {e}") from e
