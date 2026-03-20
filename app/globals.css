@@ -1,0 +1,26 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-border: #e5e0d8;
+  --color-text: #2c2416;
+  --color-text-muted: #7a7060;
+  --color-accent: #8b5e3c;
+  --color-accent-light: #c4a882;
+  --color-success: #4a7c59;
+  --color-warning: #c4913a;
+  --color-error: #9e4a3a;
+}
+
+body {
+  font-family: 'Georgia', serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+.header { border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 2rem; }
+.header h1 { font-size: 1.5rem; font-weight: normal; }
+.header .subtitle { color: var(--color-text-muted); font-size: 0.875rem; margin-top: 0.25rem; }
