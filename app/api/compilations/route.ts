@@ -20,6 +20,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
   }
 
+  if (typeof year !== 'number' || year < 2000 || year > 2100) {
+    return NextResponse.json({ error: 'Year must be between 2000 and 2100' }, { status: 400 })
+  }
+
   const { data, error } = await supabaseAdmin
     .from('compilations')
     .insert({ type, quarter: quarter || null, year })

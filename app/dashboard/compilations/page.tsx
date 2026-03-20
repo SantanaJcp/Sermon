@@ -15,6 +15,7 @@ export default function CompilationsPage() {
   const [comps, setComps] = useState<Compilation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [compilingId, setCompilingId] = useState<string | null>(null)
 
   useEffect(() => {
     fetch('/api/compilations')
@@ -38,10 +39,13 @@ export default function CompilationsPage() {
   }
 
   async function triggerCompile(id: string) {
+    setCompilingId(id)
     try {
       await fetch(`/api/compilations/${id}/compile`, { method: 'POST' })
     } catch (e) {
       setError('Failed to trigger compilation')
+    } finally {
+      setCompilingId(null)
     }
   }
 
@@ -85,8 +89,8 @@ export default function CompilationsPage() {
                 </a>
               )}
               {c.status === 'draft' && (
-                <button onClick={() => triggerCompile(c.id)} style={{ padding: '0.5rem 1rem', border: 'none', borderRadius: '4px', background: 'var(--color-success)', color: '#fff', cursor: 'pointer', fontSize: '0.875rem' }}>
-                  Compile
+                <button onClick={() => triggerCompile(c.id)} disabled={compilingId === c.id} style={{ padding: '0.5rem 1rem', border: 'none', borderRadius: '4px', background: 'var(--color-success)', color: '#fff', cursor: compilingId === c.id ? 'not-allowed' : 'pointer', fontSize: '0.875rem', opacity: compilingId === c.id ? 0.6 : 1 }}>
+                  {compilingId === c.id ? 'Compiling...' : 'Compile'}
                 </button>
               )}
             </div>

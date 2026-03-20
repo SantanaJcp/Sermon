@@ -31,16 +31,26 @@ export async function POST(
     .lt('upload_date', endDate)
 
   if (approvedSermons && approvedSermons.length > 0) {
-    const rows = approvedSermons.map((s: { id: string }, i: number) => ({
-      compilation_id: params.id,
-      sermon_id: s.id,
-      order_index: i,
-    }))
-    await supabaseAdmin.from('compilation_sermons').insert(rows)
-    await supabaseAdmin.from('sermons').update({ status: 'compiled' }).in('id', approvedSermons.map((s: { id: string }) => s.id))
+    const { data: existing } = await supabaseAdmin
+      .from('compilation_sermons')
+      .select('sermon_id')
+      .eq('compilation_id', params.id)
+
+    const existingIds = new Set((existing || []).map((e: { sermon_id: string }) => e.sermon_id))
+    const newSermons = approvedSermons.filter((s: { id: string }) => !existingIds.has(s.id))
+
+    if (newSermons.length > 0) {
+      const rows = newSermons.map((s: { id: string }, i: number) => ({
+        compilation_id: params.id,
+        sermon_id: s.id,
+        order_index: i,
+      }))
+      await supabaseAdmin.from('compilation_sermons').insert(rows)
+      await supabaseAdmin.from('sermons').update({ status: 'compiled' }).in('id', newSermons.map((s: { id: string }) => s.id))
+    }
   }
 
-  await supabaseAdmin.from('compilations').update({ status: 'draft' }).eq('id', params.id)
+  await supabaseAdmin.from('compilations').update({ status: 'compiling' }).eq('id', params.id)
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
   try {
