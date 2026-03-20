@@ -62,3 +62,5 @@ CREATE TRIGGER style_keeper_updated_at BEFORE UPDATE ON style_keeper
 CREATE INDEX IF NOT EXISTS sermons_status ON sermons(status);
 CREATE INDEX IF NOT EXISTS sermons_upload_date ON sermons(upload_date DESC);
 CREATE INDEX IF NOT EXISTS compilations_year_type ON compilations(year, type);
+CREATE INDEX IF NOT EXISTS compilation_sermons_sermon_id ON compilation_sermons(sermon_id);
+CREATE INDEX IF NOT EXISTS style_keeper_year ON style_keeper(year);
