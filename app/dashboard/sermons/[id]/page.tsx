@@ -20,25 +20,39 @@ export default function SermonReviewPage() {
   const { id } = useParams()
   const router = useRouter()
   const [sermon, setSermon] = useState<Sermon | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({ theme: '', summary: '', quotes: '', artUrl: '' })
 
   useEffect(() => {
-    fetch(`/api/sermons/${id}`).then(r => r.json()).then(s => {
-      setSermon(s)
-      setForm({
-        theme: s.theme || '',
-        summary: s.summary || '',
-        quotes: (s.quotes || []).join('\n'),
-        artUrl: s.art_source_url || '',
+    fetch(`/api/sermons/${id}`)
+      .then(r => r.json())
+      .then(s => {
+        if (s.error) {
+          setError('Failed to load sermon')
+          setLoading(false)
+          return
+        }
+        setSermon(s)
+        setForm({
+          theme: s.theme || '',
+          summary: s.summary || '',
+          quotes: (s.quotes || []).join('\n'),
+          artUrl: s.art_source_url || '',
+        })
+        setLoading(false)
       })
-    })
+      .catch(() => {
+        setError('Failed to load sermon')
+        setLoading(false)
+      })
   }, [id])
 
   async function handleAction(action: 'approve' | 'reject' | 'skip') {
     if (editing) {
       // Save edits first
-      await fetch(`/api/sermons/${id}`, {
+      const patchRes = await fetch(`/api/sermons/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -48,17 +62,29 @@ export default function SermonReviewPage() {
           art_source_url: form.artUrl || null,
         }),
       })
+      if (!patchRes.ok) {
+        setError('Failed to save changes')
+        return
+      }
     }
 
-    await fetch(`/api/review/${action}`, {
+    const reviewRes = await fetch(`/api/review/${action}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sermon_id: id }),
     })
+    if (!reviewRes.ok) {
+      setError('Failed to submit review action')
+      return
+    }
     router.push('/dashboard')
   }
 
-  if (!sermon) return <div className="container">Loading...</div>
+  if (!sermon) return (
+    <div className="container" style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-text-muted)' }}>
+      {loading ? 'Loading...' : error || 'Sermon not found'}
+    </div>
+  )
 
   return (
     <div className="container">

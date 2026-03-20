@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/server/supabase'
 
+// TODO: Add authentication/authorization check before allowing review actions
+
 export async function POST(
   request: NextRequest,
   { params }: { params: { action: string } }
@@ -26,6 +28,9 @@ export async function POST(
     .select()
     .single()
 
-  if (error) return NextResponse.json({ error }, { status: 500 })
+  if (error) {
+    console.error('Supabase error in POST /api/review/[action]:', error)
+    return NextResponse.json({ error }, { status: 500 })
+  }
   return NextResponse.json({ success: true, sermon: data })
 }
