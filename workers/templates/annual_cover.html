@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 297mm; height: 210mm; background: #2c2416; font-family: 'Cormorant Garamond', Georgia, serif; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .cover { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem; }
+    .year { font-size: 5rem; font-weight: 600; color: #c4a882; line-height: 1; margin-bottom: 0.5rem; }
+    .title { font-size: 2.5rem; font-weight: 400; font-style: italic; color: #f5f0e8; margin-bottom: 1.5rem; }
+    .divider { width: 200px; height: 1px; background: linear-gradient(90deg, transparent, #c4a882, transparent); margin: 1.5rem auto; }
+    .subtitle { font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; color: #8b5e3c; }
+    .tagline { font-size: 1.125rem; font-style: italic; color: #7a7060; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="year">{{ YEAR }}</div>
+    <div class="title">Annual Archive</div>
+    <div class="divider"></div>
+    <div class="subtitle">A Year of Grace and Truth</div>
+    <div class="tagline">{{ CHURCH_NAME }}</div>
+  </div>
+</body>
+</html>

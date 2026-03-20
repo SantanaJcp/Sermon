@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 297mm; height: 210mm; background: #f5f0e8; font-family: 'Cormorant Garamond', Georgia, serif; display: flex; align-items: center; justify-content: center; }
+    .back { text-align: center; }
+    .divider { width: 80px; height: 1px; background: #c4a882; margin: 1rem auto; }
+    .church { font-size: 1rem; letter-spacing: 0.1em; color: #2c2416; text-transform: uppercase; }
+    .tagline { font-size: 0.875rem; font-style: italic; color: #7a7060; margin-top: 0.25rem; }
+    .year { font-size: 2rem; color: #8b5e3c; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="back">
+    <div class="divider"></div>
+    <div class="church">{{ CHURCH_NAME }}</div>
+    <div class="tagline">A Year of Grace and Truth</div>
+    <div class="year">{{ YEAR }}</div>
+  </div>
+</body>
+</html>
